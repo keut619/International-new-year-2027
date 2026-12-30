@@ -240,10 +240,10 @@ document.getElementById('rec').onclick=()=>{
   try{
     const stream=c.captureStream(30);
     if(dest)dest.stream.getAudioTracks().forEach(a=>stream.addTrack(a));
-    const type=MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'video/webm',chunks=[];
-    recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6});
+    const type=['video/mp4;codecs=avc1.4D4028,mp4a.40.2','video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4;codecs=avc1.640028,mp4a.40.2','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)),chunks=[];
+    recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:2.2e6,audioBitsPerSecond:128000});
     recorder.ondataavailable=e=>chunks.push(e.data);
-    recorder.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type}));a.download='happy-new-year-2027.'+type.split('/')[1];a.click();msg.textContent='ບັນທຶກແລ້ວ';};
+    recorder.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type}));a.download='happy-new-year-2027.'+(type.startsWith('video/mp4')?'mp4':'webm');a.click();msg.textContent=type.startsWith('video/mp4')?'ບັນທຶກເປັນ MP4 ແລ້ວ':'ບັນທຶກເປັນ WebM: ຕ້ອງປ່ຽນເປັນ MP4 ກ່ອນສົ່ງ WhatsApp';};
     restart();recorder.start();msg.textContent='ກຳລັງບັນທຶກ ຈົນກວ່າບັດ ແລະ ເພງຈະຈົບ ຢ່າປິດໜ້ານີ້';
   }catch(err){msg.textContent='ບັນທຶກບໍ່ໄດ້ ກະລຸນາເປີດໄຟລ໌ນີ້ໃນ Chrome';}
 };
